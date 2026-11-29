@@ -1,3 +1,8 @@
+
+# Version Info
+1.0.0 = MVP release
+
+
 # Temperature Monitoring Project
 
 A Raspberry Pi and ESP8266 temperature monitoring system using MicroPython, a DS18B20 temperature sensor, Flask, and SQLite.
