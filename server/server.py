@@ -2,6 +2,7 @@ import argparse
 from flask import Flask, request, jsonify
 from datetime import datetime, timezone
 
+from server.server_logger import ServerLogger
 from server.temperature_repository import (
     TemperatureRepository, TemperatureModel
 )
@@ -11,6 +12,7 @@ class TemperatureServer:
     def __init__(self):
         self.app = Flask(__name__)
         self.repo = TemperatureRepository()
+        self.logger = ServerLogger()
         self.register_routes()
 
     def register_routes(self):
@@ -32,6 +34,11 @@ class TemperatureServer:
                 temp_c=float(data['temp_c'])    
             )
             record_id = self.repo.post(temp)
+            
+            self.logger.info(
+                f"Temperature received: {temp.temp_c:.2f} °C | ID: {record_id}"
+            )
+            
             return jsonify({
                 'status': 'saved', 
                 'id': record_id, 
