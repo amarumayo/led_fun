@@ -6,12 +6,20 @@ import ds18x20
 import urequests
 import time
 
+from logger import Logger
+
+# set duration of readings in seconds
+READING_DURATION = 300
+
 # Wi-Fi settings
 WIFI_SSID = "CEPMurray_2.4"
 WIFI_PASSWORD = "12345678"
 
 # Raspberry Pi server
 SERVER_URL = "http://10.0.0.120:5000/temperature"
+
+# Initialize logger
+logger = Logger()
 
 # Sensor setup
 ds = ds18x20.DS18X20(
@@ -26,7 +34,8 @@ def connect_wifi():
     if wlan.isconnected():
         return True
 
-    print("Connecting to Wi-Fi...")
+    logger.info("Connecting to Wi-Fi...")
+
 
     try:
         wlan.active(True)
@@ -34,17 +43,24 @@ def connect_wifi():
 
         for attempt in range(15):
             if wlan.isconnected():
-                print("Wi-Fi connected:", wlan.ifconfig())
+                logger.info(
+                    "Wi-Fi connected: {}".format(wlan.ifconfig())
+                )
                 return True
 
             time.sleep(1)
+            logger.tick(1)
 
     except Exception as e:
-        print("Wi-Fi error:", e)
+        logger.error(
+            "Wi-Fi error: {}".format(e)
+        )
 
-    print("Wi-Fi unavailable. Will retry.")
+    logger.warning("Wi-Fi unavailable. Will retry.")
     return False
 
+# Startup
+logger.info("ESP8266 temperature monitor started")
 
 # Main loop
 while True:
@@ -53,14 +69,16 @@ while True:
         # Ensure Wi-Fi connection
         if not connect_wifi():
             time.sleep(5)
+            logger.tick(5)
             continue
 
         # Find sensor if necessary
         sensors = ds.scan()
 
         if not sensors:
-            print("Temperature sensor not found.")
+            logger.error("Temperature sensor not found.")
             time.sleep(5)
+            logger.tick(5)
             continue
 
         sensor = sensors[0]
@@ -68,10 +86,12 @@ while True:
         # Read temperature
         ds.convert_temp()
         time.sleep_ms(750)
-
+        
         temp = ds.read_temp(sensor)
 
-        print("Temperature:", temp, "C")
+        logger.info(
+            "Temperature: {:.2f} C".format(temp)
+        )
 
         # Send to server
         response = None
@@ -81,15 +101,29 @@ while True:
                 SERVER_URL,
                 json={"temp_c": temp}
             )
+            status = response.status_code
 
-            print("Server response:", response.status_code)
+            if 200 <= status < 300:
+
+                logger.info(
+                    "Reading submitted. HTTP {}".format(status)
+                )
+
+            else:
+
+                logger.error(
+                    "Server returned HTTP {}".format(status)
+                )
 
         finally:
             if response is not None:
                 response.close()
 
     except Exception as e:
-        print("Error:", e)
+        logger.error(
+            "Monitoring error: {}".format(e)
+        )
 
     # Wait before next reading
-    time.sleep(10)
+    time.sleep(READING_DURATION)
+    logger.tick(READING_DURATION)

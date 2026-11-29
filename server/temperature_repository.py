@@ -21,7 +21,7 @@ class TemperatureModel:
 
 
 class TemperatureRepository:
-    def __init__(self, db_name='temps.db'):
+    def __init__(self, db_name='data/temps.db'):
         self.conn = sqlite3.connect(db_name)
         self.conn.row_factory = sqlite3.Row
         self._create_table()

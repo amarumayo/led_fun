@@ -101,17 +101,19 @@ The ESP8266 should normally appear as:
 
 If it appears under a different device name, use that name in the following commands.
 
-### 5. Upload main.py
+### 5. Upload main.py and logger.py
 
 Run this command from the project root:
 
 ```bash
 mpremote connect /dev/ttyUSB0 fs cp esp8266/main.py :main.py
+mpremote connect /dev/ttyUSB0 fs cp esp8266/logger.py :logger.py
+
 ```
 
-This copies the local `esp8266/main.py` file into the root directory of the ESP8266 filesystem.
+This copies the local `esp8266/main.py` and `esp8266/logger.py` files into the root directory of the ESP8266 filesystem.
 
-It replaces the previous `main.py` on the device.
+It replaces the previous files on the device.
 
 ### 6. Restart the ESP8266
 

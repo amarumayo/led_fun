@@ -6,3 +6,7 @@ __pycache__/
 venv/
 .venv/
 scratch.py
+
+
+# database
+data/temps.db
