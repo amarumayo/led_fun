@@ -49,6 +49,26 @@ class TemperatureRepository:
             )
         return cursor.lastrowid
 
+    def get_latest(self) -> TemperatureModel | None:
+        with self.conn:
+            cursor = self.conn.execute(
+                '''
+                    SELECT timestamp, temp_c
+                    FROM temperature
+                    ORDER BY id DESC
+                    LIMIT 1
+                '''
+            )
+        
+        record = cursor.fetchone()
+        if record is None:
+            return None
+
+        return TemperatureModel(
+            timestamp = datetime.fromisoformat(record['timestamp']), 
+            temp_c = record['temp_c']
+        )     
+
     def get_by_id(self, record_id: int) -> TemperatureModel | None:
         with self.conn:
             cursor = self.conn.execute(
