@@ -9,7 +9,7 @@ import time
 from logger import Logger
 
 # set duration of readings in seconds
-READING_DURATION = 300
+READING_DURATION = 60
 
 # Wi-Fi settings
 WIFI_SSID = "CEPMurray_2.4"

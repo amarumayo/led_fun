@@ -10,3 +10,6 @@ scratch.py
 
 # database
 data/temps.db
+
+# server log
+server.log
