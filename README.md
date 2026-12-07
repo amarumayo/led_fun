@@ -1,6 +1,13 @@
 
 # Version Info
-1.0.0 = MVP release
+
+----1.1.0----
+Adds get repository
+updates frequency of readings
+----1.0.0 ---- 
+MVP release
+
+
 
 
 # Temperature Monitoring Project
