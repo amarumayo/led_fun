@@ -22,6 +22,12 @@ class TemperatureServer:
             methods=['POST']
         )
 
+        self.app.add_url_rule(
+            '/temperature',
+            view_func=self.get_latest_temperature,
+            methods=['GET']
+        )
+
     def receive_temperature(self):
         data = request.get_json(silent=True)
 
@@ -47,6 +53,18 @@ class TemperatureServer:
 
         except (TypeError, ValueError) as error:
             return jsonify({'error': str(error)}), 400
+
+    def get_latest_temperature(self):
+        latest=self.repo.get_latest()
+
+        if latest is None:
+            return None
+
+        return jsonify({
+            'id': latest.id, 
+            'timestamp': latest.timestamp.isoformat(),
+            'temp_c': latest.temp_c
+        }), 200
 
     def clear_db(self):
         self.repo.delete_all()
