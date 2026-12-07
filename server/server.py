@@ -61,7 +61,6 @@ class TemperatureServer:
             return None
 
         return jsonify({
-            'id': latest.id, 
             'timestamp': latest.timestamp.isoformat(),
             'temp_c': latest.temp_c
         }), 200
