@@ -8,8 +8,8 @@ venv/
 scratch.py
 
 
-# database
-data/temps.db
+# Ignore SQLite databases and test data
+data/
 
 # server log
 server.log

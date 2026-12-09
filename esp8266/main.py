@@ -8,6 +8,12 @@ import time
 
 from logger import Logger
 
+try:
+    from device_id import SENSOR_ID
+except ImportError:
+    SENSOR_ID = 'outside'
+
+
 # set duration of readings in seconds
 READING_DURATION = 60
 
@@ -90,7 +96,7 @@ while True:
         temp = ds.read_temp(sensor)
 
         logger.info(
-            "Temperature: {:.2f} C".format(temp)
+            "[{}] Temperature: {:.2f} C".format(SENSOR_ID, temp)
         )
 
         # Send to server
@@ -99,20 +105,23 @@ while True:
         try:
             response = urequests.post(
                 SERVER_URL,
-                json={"temp_c": temp}
+                json={
+                    "sensor_id": SENSOR_ID,
+                    "temp_c": temp,
+                }
             )
             status = response.status_code
 
             if 200 <= status < 300:
 
                 logger.info(
-                    "Reading submitted. HTTP {}".format(status)
+                    "[{}] Reading submitted. HTTP {}".format(SENSOR_ID, status)
                 )
 
             else:
 
                 logger.error(
-                    "Server returned HTTP {}".format(status)
+                    "[{}] Server returned HTTP {}".format(SENSOR_ID, status)
                 )
 
         finally:
