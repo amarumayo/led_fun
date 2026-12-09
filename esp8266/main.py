@@ -22,7 +22,7 @@ WIFI_SSID = "CEPMurray_2.4"
 WIFI_PASSWORD = "12345678"
 
 # Raspberry Pi server
-SERVER_URL = "http://10.0.0.120:5000/temperature"
+SERVER_URL = "http://10.0.0.120:5001/temperature"
 
 # Initialize logger
 logger = Logger()
