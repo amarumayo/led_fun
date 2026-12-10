@@ -1,14 +1,22 @@
 from pathlib import Path
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from dataclasses import dataclass
+
+
+@dataclass
+class SensorMinMax24h:
+    sensor_id: str
+    min_temp_c: float | None
+    max_temp_c: float | None
+    sample_count: int
 
 @dataclass
 class TemperatureModel:
     sensor_id: str
     timestamp: datetime 
     temp_c: float
-    
+
     def __post_init__(self):
 
         if not isinstance(self.sensor_id, str) or not self.sensor_id.strip():
@@ -149,3 +157,31 @@ class TemperatureRepository:
                 (record_id,)
             )
         return cursor.rowcount
+
+    def get_min_max_24_hour_readings_by_sensor(self) -> dict[str, SensorMinMax24h]:
+        cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()        
+        
+        with self.conn:
+            cursor = self.conn.execute(
+                '''
+                    SELECT sensor_id, 
+                    MIN(temp_c) AS min_temp_c, 
+                    MAX(temp_c) AS max_temp_c,
+                    COUNT(*) AS sample_count
+                    FROM temperature
+                    WHERE sensor_id IN ('inside', 'outside')
+                        AND timestamp >= ?
+                    GROUP BY sensor_id
+                                        
+                ''', (cutoff,),
+            )
+            rows = cursor.fetchall()
+        results: dict[str, SensorMinMax24h] = {}
+        for row in rows:
+            results[row["sensor_id"]] = SensorMinMax24h(
+                sensor_id=row["sensor_id"],
+                min_temp_c=row["min_temp_c"],
+                max_temp_c=row["max_temp_c"],
+                sample_count=row["sample_count"],
+            )
+        return results

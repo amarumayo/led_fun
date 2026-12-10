@@ -1,5 +1,5 @@
 import argparse
-from flask import Flask, request, jsonify
+from flask import Flask, Response, request, jsonify
 from datetime import datetime, timezone
 
 from server.server_logger import ServerLogger
@@ -27,6 +27,12 @@ class TemperatureServer:
             view_func=self.get_latest_temperature,
             methods=['GET']
         )
+
+        self.app.add_url_rule(
+            "/temperature/stats/24h", 
+            view_func=self.get_min_max_24_hour_readings, 
+            methods=['GET']
+        )    
 
     def receive_temperature(self):
         data = request.get_json(silent=True)
@@ -97,6 +103,41 @@ class TemperatureServer:
                 ]
             }),
             200,
+        )
+
+    def get_min_max_24_hour_readings(self)-> tuple[Response, int]: 
+        stats_by_sensor = self.repo.get_min_max_24_hour_readings_by_sensor()
+        sensor_id = request.args.get('sensor_id')
+
+        if sensor_id is not None:
+            if not sensor_id.strip():
+                return jsonify({'error': 'sensor_id cannot be empty'}), 400
+
+            stats = stats_by_sensor.get(sensor_id)
+            if stats is None:
+                return jsonify({'error': f'No 24h readings found for sensor named "{sensor_id}"'}), 404
+
+            return (
+                jsonify({
+                    "sensor_id": stats.sensor_id, 
+                    "min_temp_c": stats.min_temp_c, 
+                    "max_temp_c": stats.max_temp_c, 
+                    "sample_count": stats.sample_count,
+                }), 200,
+            )
+        
+        return (
+            jsonify({
+                'sensors': [
+                    {
+                        "sensor_id": stats.sensor_id, 
+                        "min_temp_c": stats.min_temp_c, 
+                        "max_temp_c": stats.max_temp_c, 
+                        "sample_count": stats.sample_count,
+                    }
+                    for stats in stats_by_sensor.values()
+                ]
+            }), 200,
         )
         
     def clear_db(self):
